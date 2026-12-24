@@ -61,7 +61,8 @@ def main():
     index.setdefault("author", "DJClassicShadow")
     index.setdefault("url", INDEX_URL)
     index.setdefault("id", PACKAGE_ID)
-    package = index.setdefault(PACKAGE_ID, {"versions": {}})
+    packages = index.setdefault("packages", {})
+    package = packages.setdefault(PACKAGE_ID, {"versions": {}})
     versions = package.setdefault("versions", {})
     versions[args.version] = {
         "name": PACKAGE_ID,
