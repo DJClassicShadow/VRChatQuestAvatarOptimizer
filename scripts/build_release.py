@@ -12,20 +12,27 @@ from pathlib import Path
 PACKAGE_ID = "com.djclassicshadow.vrchat-quest-avatar-optimizer"
 DISPLAY_NAME = "VRChat Quest Avatar Optimizer"
 DESCRIPTION = "Preview and apply Android-only texture import settings for a selected VRChat avatar."
-INDEX_URL = "https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/main/vpm/index.json"
+INDEX_URL = (
+    "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/"
+    "contents/vpm/index.json?ref=main"
+)
 PACKAGE_FILES = ("package.json", "README.md", "CHANGELOG.md")
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+ASSET_ID_PATTERN = re.compile(r"^\d+$")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", required=True)
     parser.add_argument("--repository", required=True, help="owner/repository")
+    parser.add_argument("--asset-id", help="GitHub release asset ID for the authenticated download URL")
     parser.add_argument("--output", type=Path, default=Path("dist"))
     args = parser.parse_args()
 
     if not VERSION_PATTERN.fullmatch(args.version):
         raise SystemExit("Version must be a semantic MAJOR.MINOR.PATCH version.")
+    if args.asset_id and not ASSET_ID_PATTERN.fullmatch(args.asset_id):
+        raise SystemExit("Release asset ID must contain only digits.")
 
     root = Path(__file__).resolve().parents[1]
     manifest_path = root / "package.json"
@@ -64,7 +71,8 @@ def main():
     packages = index.setdefault("packages", {})
     package = packages.setdefault(PACKAGE_ID, {"versions": {}})
     versions = package.setdefault("versions", {})
-    versions[args.version] = {
+
+    package_version = {
         "name": PACKAGE_ID,
         "version": args.version,
         "displayName": DISPLAY_NAME,
@@ -72,12 +80,16 @@ def main():
         "unity": manifest["unity"],
         "unityRelease": manifest.get("unityRelease", "22f1"),
         "url": (
-            f"https://github.com/{args.repository}/releases/download/"
-            f"v{args.version}/{archive_name}"
+            f"https://api.github.com/repos/{args.repository}/releases/assets/{args.asset_id}"
+            if args.asset_id
+            else f"https://github.com/{args.repository}/releases/download/v{args.version}/{archive_name}"
         ),
         "zipSHA256": digest,
         "vpmDependencies": {},
     }
+    if args.asset_id:
+        package_version["headers"] = {"Accept": "application/octet-stream"}
+    versions[args.version] = package_version
 
     (output / "index.json").write_text(
         json.dumps(index, indent=2, sort_keys=True) + "\n", encoding="utf-8"

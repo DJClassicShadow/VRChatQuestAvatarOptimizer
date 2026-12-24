@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Semantic version matching package.json (for example 1.0.0)
+        description: Semantic version matching package.json (for example 1.0.1)
         required: true
         type: string
 
@@ -51,14 +51,14 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
-      - name: Build package and VPM index
+      - name: Build package archive
         run: >-
           python scripts/build_release.py
           --version "${{ steps.version.outputs.version }}"
           --repository "$GITHUB_REPOSITORY"
           --output dist
 
-      - name: Publish GitHub Release
+      - name: Publish package archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -67,16 +67,44 @@ jobs:
         run: |
           set -euo pipefail
           package="dist/VRChatQuestAvatarOptimizer-${VERSION}.zip"
-          index="dist/index.json"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$package" "$index" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" "$package" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" "$package" "$index" \
+            gh release create "$TAG" "$package" \
               --target "$GITHUB_SHA" \
               --title "VRChat Quest Avatar Optimizer $VERSION" \
               --notes-file CHANGELOG.md \
               --repo "$GITHUB_REPOSITORY"
           fi
+
+      - name: Build authenticated VPM index
+        id: index
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset_name="VRChatQuestAvatarOptimizer-${VERSION}.zip"
+          asset_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" \
+            --jq ".assets[] | select(.name == \\\"${asset_name}\\\") | .id")"
+          if [[ ! "$asset_id" =~ ^[0-9]+$ ]]; then
+            echo "Could not find release ZIP asset ID for ${asset_name}." >&2
+            exit 1
+          fi
+          python scripts/build_release.py \
+            --version "$VERSION" \
+            --repository "$GITHUB_REPOSITORY" \
+            --asset-id "$asset_id" \
+            --output dist
+          echo "asset_id=$asset_id" >> "$GITHUB_OUTPUT"
+
+      - name: Publish VPM index asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release upload "$TAG" dist/index.json --clobber --repo "$GITHUB_REPOSITORY"
 
       - name: Update versioned VPM repository index
         env:

@@ -1,23 +1,26 @@
 {
-  "author": "DJClassicShadow",
-  "id": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
   "name": "VRChat Quest Avatar Optimizer",
+  "author": "DJClassicShadow",
+  "url": "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/contents/vpm/index.json?ref=main",
+  "id": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
   "packages": {
     "com.djclassicshadow.vrchat-quest-avatar-optimizer": {
       "versions": {
         "1.0.0": {
-          "description": "Preview and apply Android-only texture import settings for a selected VRChat avatar.",
-          "displayName": "VRChat Quest Avatar Optimizer",
           "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
+          "version": "1.0.0",
+          "displayName": "VRChat Quest Avatar Optimizer",
+          "description": "Preview and apply Android-only texture import settings for a selected VRChat avatar.",
           "unity": "2022.3",
           "unityRelease": "22f1",
-          "url": "https://github.com/DJClassicShadow/VRChatQuestAvatarOptimizer/releases/download/v1.0.0/VRChatQuestAvatarOptimizer-1.0.0.zip",
-          "version": "1.0.0",
+          "url": "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/releases/assets/933019196",
+          "zipSHA256": "521020bfd27566fdbaf6042037e6bd6ff308f998b5b78722eeeb5d58d8208f4c",
           "vpmDependencies": {},
-          "zipSHA256": "521020bfd27566fdbaf6042037e6bd6ff308f998b5b78722eeeb5d58d8208f4c"
+          "headers": {
+            "Accept": "application/octet-stream"
+          }
         }
       }
     }
-  },
-  "url": "https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/main/vpm/index.json"
+  }
 }

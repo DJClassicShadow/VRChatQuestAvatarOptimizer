@@ -1,6 +1,6 @@
 {
   "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "VRChat Quest Avatar Optimizer",
   "description": "Preview and apply Android-only texture import settings for a selected VRChat avatar.",
   "unity": "2022.3",
