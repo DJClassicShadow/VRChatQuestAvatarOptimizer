@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Build a clean Unity package archive and update its VPM repository index."""
+
+import argparse
+import hashlib
+import json
+import re
+import zipfile
+from pathlib import Path
+
+
+PACKAGE_ID = "com.djclassicshadow.vrchat-quest-avatar-optimizer"
+DISPLAY_NAME = "VRChat Quest Avatar Optimizer"
+DESCRIPTION = "Preview and apply Android-only texture import settings for a selected VRChat avatar."
+INDEX_URL = "https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/main/vpm/index.json"
+PACKAGE_FILES = ("package.json", "README.md", "CHANGELOG.md")
+VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--repository", required=True, help="owner/repository")
+    parser.add_argument("--output", type=Path, default=Path("dist"))
+    args = parser.parse_args()
+
+    if not VERSION_PATTERN.fullmatch(args.version):
+        raise SystemExit("Version must be a semantic MAJOR.MINOR.PATCH version.")
+
+    root = Path(__file__).resolve().parents[1]
+    manifest_path = root / "package.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("name") != PACKAGE_ID:
+        raise SystemExit(f"Unexpected package id: {manifest.get('name')!r}")
+    if manifest.get("version") != args.version:
+        raise SystemExit(
+            f"Tag version {args.version} does not match package.json version {manifest.get('version')}."
+        )
+
+    editor_dir = root / "Editor"
+    if not editor_dir.is_dir():
+        raise SystemExit("Editor source directory is missing.")
+    package_paths = [root / name for name in PACKAGE_FILES]
+    package_paths.extend(sorted(path for path in editor_dir.rglob("*") if path.is_file()))
+    missing = [str(path.relative_to(root)) for path in package_paths if not path.is_file()]
+    if missing:
+        raise SystemExit("Required package files are missing: " + ", ".join(missing))
+
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    archive_name = f"VRChatQuestAvatarOptimizer-{args.version}.zip"
+    archive_path = output / archive_name
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in package_paths:
+            archive.write(path, path.relative_to(root).as_posix())
+
+    digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    index_path = root / "vpm" / "index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+    index.setdefault("name", DISPLAY_NAME)
+    index.setdefault("author", "DJClassicShadow")
+    index.setdefault("url", INDEX_URL)
+    index.setdefault("id", PACKAGE_ID)
+    package = index.setdefault(PACKAGE_ID, {"versions": {}})
+    versions = package.setdefault("versions", {})
+    versions[args.version] = {
+        "name": PACKAGE_ID,
+        "version": args.version,
+        "displayName": DISPLAY_NAME,
+        "description": DESCRIPTION,
+        "unity": manifest["unity"],
+        "unityRelease": manifest.get("unityRelease", "22f1"),
+        "url": (
+            f"https://github.com/{args.repository}/releases/download/"
+            f"v{args.version}/{archive_name}"
+        ),
+        "zipSHA256": digest,
+        "vpmDependencies": {},
+    }
+
+    (output / "index.json").write_text(
+        json.dumps(index, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(f"Created {archive_path} (SHA-256 {digest})")
+    print(f"Created {output / 'index.json'}")
+
+
+if __name__ == "__main__":
+    main()

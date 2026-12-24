@@ -1,0 +1,11 @@
+{
+  "name": "VRChat Quest Avatar Optimizer",
+  "author": "DJClassicShadow",
+  "url": "https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/main/vpm/index.json",
+  "id": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
+  "packages": {
+    "com.djclassicshadow.vrchat-quest-avatar-optimizer": {
+      "versions": {}
+    }
+  }
+}

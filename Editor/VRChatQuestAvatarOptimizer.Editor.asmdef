@@ -1,0 +1,9 @@
+{
+  "name": "VRChatQuestAvatarOptimizer.Editor",
+  "rootNamespace": "VRChatQuestAvatarOptimizer",
+  "includePlatforms": [
+    "Editor"
+  ],
+  "references": [],
+  "autoReferenced": true
+}
