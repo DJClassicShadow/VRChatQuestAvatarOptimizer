@@ -1,26 +1,40 @@
 {
-  "name": "VRChat Quest Avatar Optimizer",
   "author": "DJClassicShadow",
-  "url": "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/contents/vpm/index.json?ref=main",
   "id": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
+  "name": "VRChat Quest Avatar Optimizer",
   "packages": {
     "com.djclassicshadow.vrchat-quest-avatar-optimizer": {
       "versions": {
         "1.0.0": {
-          "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
-          "version": "1.0.0",
-          "displayName": "VRChat Quest Avatar Optimizer",
           "description": "Preview and apply Android-only texture import settings for a selected VRChat avatar.",
+          "displayName": "VRChat Quest Avatar Optimizer",
+          "headers": {
+            "Accept": "application/octet-stream"
+          },
+          "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
           "unity": "2022.3",
           "unityRelease": "22f1",
           "url": "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/releases/assets/933019196",
-          "zipSHA256": "521020bfd27566fdbaf6042037e6bd6ff308f998b5b78722eeeb5d58d8208f4c",
+          "version": "1.0.0",
           "vpmDependencies": {},
+          "zipSHA256": "521020bfd27566fdbaf6042037e6bd6ff308f998b5b78722eeeb5d58d8208f4c"
+        },
+        "1.0.1": {
+          "description": "Preview and apply Android-only texture import settings for a selected VRChat avatar.",
+          "displayName": "VRChat Quest Avatar Optimizer",
           "headers": {
             "Accept": "application/octet-stream"
-          }
+          },
+          "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
+          "unity": "2022.3",
+          "unityRelease": "22f1",
+          "url": "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/releases/assets/933150103",
+          "version": "1.0.1",
+          "vpmDependencies": {},
+          "zipSHA256": "2108c94c4b9e79dbba7123595c533726d31f7a1f491caa83a412f5432225859f"
         }
       }
     }
-  }
+  },
+  "url": "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/contents/vpm/index.json?ref=main"
 }
