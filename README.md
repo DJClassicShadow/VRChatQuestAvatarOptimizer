@@ -29,31 +29,26 @@ The 38 MB figure is an estimate for scanned textures only, not a guarantee of to
    The package is at the repository root, so no `?path=` suffix is needed. To follow the current default branch instead of a fixed release, omit the tag; pinning a release is recommended.
 4. Open **Tools > VRChat > Quest Avatar Optimizer**.
 
-For this private repository, your computer's Git HTTPS credential helper must provide GitHub access to Unity's Git process. Do not put a token in the URL or in project files.
+If the repository becomes private, use your local Git HTTPS credential helper. Do not put a token in the URL or in project files.
 
-## Optional VPM repository (VCC / ALCOM)
+## VPM repository (VCC / ALCOM)
 
-For private-repository access, the VPM listing and each package ZIP use GitHub's authenticated REST API endpoints. The VPM index URL is:
+Add the public listing:
 
 ```text
-https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/contents/vpm/index.json?ref=main
+https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/main/vpm/index.json
 ```
 
-Configure the repository request with these HTTP headers in your local ALCOM authentication setup:
+No token or custom HTTP headers are needed while this repository is public. In ALCOM, open **VPM Repositories > Add VPM Repository**, paste the URL, and confirm. If you already added the earlier authenticated API URL with the same repository ID, remove that old repository entry before adding this one; installed project packages are not deleted by removing the listing.
 
-- `Accept: application/vnd.github.raw+json` — returns the index as raw JSON from the GitHub Contents API.
-- `Authorization: Bearer <locally configured read-only GitHub credential>` — authenticates access to the private repository. Use read-only repository contents permission; no write permission is needed by ALCOM.
+Open the avatar project's Manage Packages page. The stable 1.0.0 and 1.0.1 releases remain available. Enable prerelease packages and choose **1.1.0-preview.1** for the new optimizer suite, including the Nevermore classification fix, performance scanner, Quest staging, Android texture optimizer and About page. This is a VPM prerelease package, not a Unity-tested stable release.
 
-Each package version in the index points to that release's GitHub API release-asset endpoint. Its package-specific `Accept: application/octet-stream` header asks GitHub for the ZIP bytes; ALCOM sends the repository's Authorization header with the package request as well. This allows read-only authenticated access to both the listing and downloads.
-
-ALCOM/vrc-get supports custom headers through its VCC `addRepo` URL format. A credential in such a URL can be exposed in browser history, logs, or local application settings. Do not share or commit credential-bearing URLs. Only configure authentication through a local method you consider safe. No credential is stored in this repository, package index, ZIP, or release workflow, and this project never asks you to provide one. GitHub requires authentication to access private content; there is no anonymous/token-free way for ALCOM to read this private repository.
-
-Do not change the repository to public to make VPM work. Private access depends on ALCOM being configured with a supported local authentication header. If your ALCOM version has no safe local way to set and retain these headers, authenticated VPM access cannot be completed securely in that version; use UPM Git access through your local Git credential helper instead.
+The prerelease ZIP is pinned to an immutable GitHub commit, and the index contains its verified SHA-256 checksum. Close Unity before changing the package, then reopen and wait for compilation. If a manually imported starter is in Assets, back up and remove that duplicate before installing the VPM edition.
 
 ## Updating and rollback
 
 - **Unity Package Manager:** change the URL tag to the desired release (for example `#v1.0.1` or `#v1.0.0`) and update the package. Releases also contain a downloadable ZIP for manual/local installation.
-- **VCC / ALCOM:** use the package's available version selector to update or select a prior version from the preserved VPM history. Ensure the local GitHub read-only authentication headers are configured as above.
+- **VCC / ALCOM:** use the package's available version selector to update or select a prior version from the preserved VPM history. No authentication is required for the public listing.
 - **Restore texture settings:** rolling back or removing the package does not undo importer changes. If you enabled backups, copy the saved texture `.meta` files back to their original `Assets/...` paths, then let Unity reimport. Backups are made before applying changes; canceling backup-folder selection or a backup failure prevents changes from being applied.
 
 ## Releases and versioning
