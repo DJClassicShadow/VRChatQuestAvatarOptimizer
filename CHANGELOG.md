@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow Semantic Versioning.
 
-## [1.1.0] - 2026-12-24
+## [1.1.0-preview.1] - 2026-12-24
 
 - Avoid Nevermore's broad VRChat SDK window classifier by moving the editor window into the DJClassicShadow namespace while preserving the package and assembly identifiers. Added a UI recovery diagnostic.
 - Integrate performance scanning, mobile target presets, source-safe Quest staging, copied materials and editable standalone textures, and opt-in mobile shader conversion.

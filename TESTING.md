@@ -12,6 +12,6 @@ In a backed-up Unity 2022.3.22f1 VRChat avatar project:
 6. Scan generated-textures-only, change root or max size and confirm apply becomes disabled until rescanned. Change a planned texture file after scanning and confirm apply refuses stale data.
 7. Apply to selected generated textures only. Confirm texture .meta backups exist outside Assets/Packages, Android overrides are ASTC 6x6, and PC settings are unchanged. Cancel backup selection and confirm no changes occurred. Restore the last run, then deliberately change an Android field and confirm restoration skips it rather than overwriting.
 8. Check profile buttons, release/issues links and version display. Confirm the official SDK remains responsible for build/upload checks.
-9. For release, review and merge the fix branch, then run the existing release workflow with 1.1.0 or create the matching tag. Check the VPM index preserves 1.0.x history and the 1.1.0 ZIP SHA-256 matches downloaded bytes using authenticated read-only access.
+9. For release, review and merge the fix branch, then run the existing release workflow with a tested stable version or create the matching tag. Check the VPM index preserves 1.0.x history and the release ZIP SHA-256 matches downloaded bytes using authenticated read-only access.
 
 The generated avatar copy is not guaranteed to be Quest-uploadable; unsupported components, animation swaps, shared assets, and actual SDK limits require review.

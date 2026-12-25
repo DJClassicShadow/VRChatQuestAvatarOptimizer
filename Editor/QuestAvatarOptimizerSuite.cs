@@ -13,7 +13,7 @@ namespace DJClassicShadow.AvatarOptimization
 {
     public sealed partial class QuestAvatarOptimizerWindow
     {
-        private const string SuiteVersion = "1.1.0";
+        private const string SuiteVersion = "1.1.0-preview.1";
         private const string RepoUrl = "https://github.com/DJClassicShadow/VRChatQuestAvatarOptimizer";
         private static readonly string[] SuiteTabs = { "Textures", "Performance", "Quest Setup", "About" };
         private static readonly string[] RankNames = { "Excellent", "Good", "Medium", "Poor" };
