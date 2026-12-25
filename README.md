@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/mai
 
 No token or custom HTTP headers are needed while this repository is public. In ALCOM, open **VPM Repositories > Add VPM Repository**, paste the URL, and confirm. If you already added the earlier authenticated API URL with the same repository ID, remove that old repository entry before adding this one; installed project packages are not deleted by removing the listing.
 
-Open the avatar project's Manage Packages page. The stable 1.0.0 and 1.0.1 releases remain available. Enable prerelease packages and choose **1.1.0-preview.1** for the new optimizer suite, including the Nevermore classification fix, performance scanner, Quest staging, Android texture optimizer and About page. This is a VPM prerelease package, not a Unity-tested stable release.
+Open the avatar project's Manage Packages page. The stable 1.0.0 and 1.0.1 releases remain available. Enable prerelease packages and choose **1.1.0-preview.2** for the new optimizer suite, including the Unity PackageInfo compile fix, focus-scoped Nevermore styling pause and floating safe mode, performance scanner, Quest staging, Android texture optimizer and About page. This is a VPM prerelease package, not a Unity-tested stable release.
 
 The prerelease ZIP is pinned to an immutable GitHub commit, and the index contains its verified SHA-256 checksum. Close Unity before changing the package, then reopen and wait for compilation. If a manually imported starter is in Assets, back up and remove that duplicate before installing the VPM edition.
 
