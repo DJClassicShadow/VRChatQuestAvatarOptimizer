@@ -30,6 +30,16 @@ namespace DJClassicShadow.AvatarOptimization
             window.Show();
         }
 
+        [MenuItem("Tools/VRChat/Quest Avatar Optimizer (Floating Safe Mode)")]
+        private static void OpenFloating()
+        {
+            var window = CreateInstance<QuestAvatarOptimizerWindow>();
+            window.titleContent = new GUIContent("Quest Avatar Optimizer");
+            window.minSize = new Vector2(420, 360);
+            window.ShowUtility();
+            window.Focus();
+        }
+
         private void OnEnable()
         {
             titleContent = new GUIContent("Quest Avatar Optimizer");

@@ -4,7 +4,7 @@ Created by [DJClassicShadow](https://github.com/DJClassicShadow) & [Ksyusha (y2k
 
 | Feature | Status in 1.1.0-preview.2 |
 |---|---|
-| Nevermore compatibility | Neutral namespace avoids the known broad SDK-window classification; Unity runtime verification required |
+| Nevermore compatibility | Neutral namespace, floating window and focused short lease on Nevermore 0.8.3 workspace adapter; runtime verification required |
 | Non-destructive duplication | Scene copy and independent renderer materials/standalone editable textures |
 | Avatar performance scanner | Pre-build metrics and mobile targets |
 | Automatic Quest-compatible shader conversion | Optional, base-map/color transfer on copied materials only |

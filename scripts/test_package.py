@@ -17,6 +17,11 @@ assert "namespace VRChat" not in source and "namespace VRChat" not in suite
 assert "VRChatQuestAvatarOptimizer.Editor" == json.loads((root / "Editor/VRChatQuestAvatarOptimizer.Editor.asmdef").read_text())["name"]
 assert "UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()" in suite
 assert "using UnityEditor.PackageManager;" not in suite
+compat = (root / "Editor/NevermoreStyleCompatibility.cs").read_text()
+assert "Nevermore.UiToolkitStyling" in compat and "leaseUntil = now + .75" in compat
+assert "AssemblyReloadEvents.beforeAssemblyReload += Release" in compat
+assert "Pause Nevermore while focused" in compat and "ShowUtility()" in source
+assert "Store.Save" not in compat and "Store.Data" not in compat
 assert "SuiteVersion = \"" + version + "\"" in suite
 assert "GetAssetDependencyHash(plan.AssetPath)" in source and "ScanIsCurrent" in source
 assert "generatedTexturesOnly" in source and "AssetDatabase.CopyAsset(path, dest)" in suite
@@ -37,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert z.testzip() is None
         assert json.loads(z.read("package.json")) == manifest
         for required in ("Editor/QuestAvatarOptimizerWindow.cs", "Editor/QuestAvatarOptimizerSuite.cs",
-                         "Editor/QuestAvatarOptimizerSuite.cs.meta", "ROADMAP.md", "TESTING.md"):
+                         "Editor/QuestAvatarOptimizerSuite.cs.meta", "Editor/NevermoreStyleCompatibility.cs", "Editor/NevermoreStyleCompatibility.cs.meta", "ROADMAP.md", "TESTING.md"):
             assert required in z.namelist(), required
         assert all(not n.startswith("/") and ".." not in Path(n).parts for n in z.namelist())
     versions = json.loads((out / "index.json").read_text())["packages"][name]["versions"]

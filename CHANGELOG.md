@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Versions follow Semanti
 
 - Fix Unity 2022.3 CS0104 by explicitly using UnityEditor.PackageManager.PackageInfo in the About panel dependency lookup.
 - Add a source regression check for the fully qualified class reference.
+- Add a focus-scoped Nevermore 0.8.3 workspace styling pause via a short expiring adapter timer lease; original theme preferences remain unchanged. Add floating safe mode and status.
+- Close stale optimizer tabs after Unity recompiles.
 
 ## [1.1.0-preview.1] - 2026-12-24
 

@@ -358,6 +358,8 @@ namespace DJClassicShadow.AvatarOptimization
             EditorGUILayout.LabelField("VRChat Avatars SDK", PackageVersion("com.vrchat.avatars"));
             EditorGUILayout.LabelField("VRChat Base SDK", PackageVersion("com.vrchat.base"));
             EditorGUILayout.LabelField("Nevermore", PackageVersion("com.ksyusha.nevermore"));
+            Wrap("Compatibility: " + NevermoreStyleCompatibility.Status);
+            Wrap("Use Tools > VRChat > Quest Avatar Optimizer - Pause Nevermore while focused to toggle the temporary background pause. Floating Safe Mode is also available.");
             Heading("Optional tools (detection only)");
             EditorGUILayout.LabelField("Modular Avatar", PackageVersion("nadena.dev.modular-avatar"));
             EditorGUILayout.LabelField("VRCFury", PackageVersion("com.vrcfury.vrcfury"));

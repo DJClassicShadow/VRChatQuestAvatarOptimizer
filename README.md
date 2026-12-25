@@ -11,7 +11,7 @@ A Unity Editor toolkit for Android/Quest avatar preparation, created by **DJClas
 
 - Unity **2022.3.22f1** (2022.3 LTS); verify the installed VRChat Avatars SDK before building.
 - Existing menu: **Tools > VRChat > Quest Avatar Optimizer**. About is also available through **Tools > VRChat > Quest Avatar Optimizer About**.
-- Native editor UI, no global theme patches, no SDK-check bypass. Nevermore 0.8.3 classifies window types beginning with `VRChat` as its SDK panel. The optimizer now uses a neutral `DJClassicShadow.AvatarOptimization` namespace. Close any stale optimizer tab and reopen from Tools after upgrading. If the window is still blank, use Nevermore's temporary styling pause or Emergency Disable Styling, then review Unity Console errors.
+- Native editor UI, no global theme patches, no SDK-check bypass. Nevermore 0.8.3 classifies window types beginning with `VRChat` as its SDK panel. The optimizer now uses a neutral `DJClassicShadow.AvatarOptimization` namespace. Close any stale optimizer tab and reopen from Tools after upgrading. The optimizer now temporarily restores Nevermore 0.8.3 native workspace backgrounds while it has focus (no preference writes; other theme elements such as hierarchy icons may remain). Toggle this with Tools > VRChat > Quest Avatar Optimizer - Pause Nevermore while focused. If the window stays blank after compilation, try Tools > VRChat > Quest Avatar Optimizer (Floating Safe Mode), or Nevermore's Emergency Disable Styling, then share the first red Console error.
 - Third-party tool version detection is informational, not full integration.
 
 ## Workflows
