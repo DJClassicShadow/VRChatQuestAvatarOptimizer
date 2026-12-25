@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Versions follow Semantic Versioning.
 
+## [1.1.0] - 2026-12-24
+
+- Avoid Nevermore's broad VRChat SDK window classifier by moving the editor window into the DJClassicShadow namespace while preserving the package and assembly identifiers. Added a UI recovery diagnostic.
+- Integrate performance scanning, mobile target presets, source-safe Quest staging, copied materials and editable standalone textures, and opt-in mobile shader conversion.
+- Keep existing Android-only ASTC 6x6 planning, selection and confirmation. Fix outdated root/size/asset scans, inherited max-size settings and non-square size estimates.
+- Add a generated-textures-only scan scope, unique metadata backup locations and guarded last-run importer restoration.
+- Add About credits, creator profiles, dependency version hints, support links and a documented roadmap.
+- Preserve VPM history and authenticated private-repository downloads. Package/build tests run without Unity; editor compilation/runtime validation remains required.
+
 ## [1.0.1] - 2026-12-24
 
 - Add authenticated GitHub REST API endpoints for the VPM listing and release ZIP downloads.

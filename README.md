@@ -1,20 +1,36 @@
 # VRChat Quest Avatar Optimizer
 
-A Unity Editor package for safely previewing and applying Android-only texture import settings to VRChat Quest avatar textures. The corrected optimizer source is preserved; this repository contains the package source only, not an avatar, purchased assets, or a Unity project.
+A Unity Editor toolkit for Android/Quest avatar preparation, created by **DJClassicShadow & Ksyusha (y2kbeatzz-dot)**. It preserves the original 1.0.x Android texture optimizer and extends it with scene staging, performance review and creator tools. This repository contains source only, not an avatar or third-party Nevermore code.
+
+## Creators
+
+- [DJClassicShadow](https://github.com/DJClassicShadow) — creator of the Quest Avatar Optimizer.
+- [Ksyusha / y2kbeatzz-dot](https://github.com/y2kbeatzz-dot) — creator of Nevermore. Joint suite credits appear in About; original projects retain their authorship and licenses.
 
 ## Compatibility
 
-- Unity **2022.3.22f1** (Unity 2022.3 LTS)
-- VRChat Quest avatars
-- Android texture override: **ASTC 6x6**, with a selectable max texture size
+- Unity **2022.3.22f1** (2022.3 LTS); verify the installed VRChat Avatars SDK before building.
+- Existing menu: **Tools > VRChat > Quest Avatar Optimizer**. About is also available through **Tools > VRChat > Quest Avatar Optimizer About**.
+- Native editor UI, no global theme patches, no SDK-check bypass. Nevermore 0.8.3 classifies window types beginning with `VRChat` as its SDK panel. The optimizer now uses a neutral `DJClassicShadow.AvatarOptimization` namespace. Close any stale optimizer tab and reopen from Tools after upgrading. If the window is still blank, use Nevermore's temporary styling pause or Emergency Disable Styling, then review Unity Console errors.
+- Third-party tool version detection is informational, not full integration.
 
-## Features and safety
+## Workflows
 
-Select the avatar root GameObject and scan it. The window lists unique imported textures referenced by renderer materials, estimates current and proposed Android texture memory, and lets you select individual changes. Applying requires an explicit confirmation. By default, the tool copies each changed texture's `.meta` file to a timestamped backup folder before changing its Android importer settings.
+### Textures
 
-The tool only sets Android max texture size and ASTC 6x6 compression. It does not change Standalone/PC importer settings, scene objects, materials, animation assets, expression menus, PhysBones, clothing assets, or scripts. It never deletes assets.
+Select a scene avatar root and scan. The tool lists editable standalone imported textures under Assets, estimates current/proposed Android texture memory, and allows individual selection. Changing the root or max-size setting invalidates the scan; changed asset dependencies require a rescan before applying. Confirm to apply Android-only ASTC 6x6 settings. By default, original .meta files are copied into a unique timestamped backup folder outside Assets and Packages. The last successful run's Android fields can be restored during the current editor-window session; changed values are skipped.
 
-The 38 MB figure is an estimate for scanned textures only, not a guarantee of total avatar or VRChat upload size. It excludes meshes and other build data; actual platform memory can vary with device and build settings. Textures outside the project's `Assets` folder are not included.
+This changes the Android settings of the selected texture files, which may be shared by other avatars. PC importer settings are not changed. Enable **Limit optimization to generated Quest assets** or use Quest Setup to avoid touching original source textures. The 38 MiB value is a texture-memory estimate, not a VRChat upload-size or rank guarantee. NPOT rules, compression and build preprocessing can affect actual results.
+
+### Performance
+
+Inspect triangle counts, material slots, mesh counts, PhysBones/colliders/contacts, animators, missing scripts, shaders and texture estimates. Mobile presets compare a subset of published performance metrics. Inactive children are included. Use the official SDK for actual rank and validation.
+
+### Quest Setup
+
+Create a separate scene instance, with copied renderer materials and independent editable standalone Assets textures by default. Generated files live under Assets/QuestAvatarOptimizerGenerated. The tool automatically limits the texture scanner to generated assets after staging. Optionally convert copied non-mobile-named materials to VRChat Mobile Toon Lit or Standard Lite when installed. Base map/color transfer is best-effort; original Poiyomi materials are not edited. Inspect the new appearance and animation swaps before building. Meshes, avatar descriptor/blueprint association, controllers, menus and embedded/package assets may still be shared. Undo removes the newly created scene object, not its generated assets. Inspect source references and official SDK validation before publishing; this tool never uploads.
+
+See [ROADMAP.md](ROADMAP.md) for planned automation and [TESTING.md](TESTING.md) for integration tests.
 
 ## Install with Unity Package Manager (Git URL)
 
@@ -57,5 +73,7 @@ Do not change the repository to public to make VPM work. Private access depends 
 - **Restore texture settings:** rolling back or removing the package does not undo importer changes. If you enabled backups, copy the saved texture `.meta` files back to their original `Assets/...` paths, then let Unity reimport. Backups are made before applying changes; canceling backup-folder selection or a backup failure prevents changes from being applied.
 
 ## Releases and versioning
+
+The 1.1.0 review branch includes a preview package archive in `artifacts/`. It is for backed-up editor testing, not a published VPM release. Official VPM entries are generated only when release ZIP assets exist.
 
 Releases use semantic versions in `package.json` and matching `vMAJOR.MINOR.PATCH` tags. Pushing a matching `v*` tag runs GitHub Actions to validate the version, package the Unity package, attach the archive and VPM index to a GitHub Release, and append the release to the VPM version history on `main`. A workflow-dispatch option is also available for creating a release from `main`. See [CHANGELOG.md](CHANGELOG.md) for changes.
