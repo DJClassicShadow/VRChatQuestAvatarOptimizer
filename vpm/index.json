@@ -41,6 +41,21 @@
           "url": "https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/0ca2eaa03aa3a8c6f816d15305e1028b780628c3/vpm/packages/VRChatQuestAvatarOptimizer-1.1.0-preview.1.zip",
           "zipSHA256": "2613877c4aff5ad6ec6ff0fae771152d8c1882ef8c1f181d9de99be8170048bc",
           "vpmDependencies": {}
+        },
+        "1.1.0-preview.2": {
+          "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
+          "version": "1.1.0-preview.2",
+          "displayName": "VRChat Quest Avatar Optimizer",
+          "description": "Android texture optimization, avatar performance scanning, Quest staging, and creator tools for VRChat.",
+          "unity": "2022.3",
+          "unityRelease": "22f1",
+          "author": {
+            "name": "DJClassicShadow & Ksyusha",
+            "url": "https://github.com/DJClassicShadow/VRChatQuestAvatarOptimizer"
+          },
+          "url": "https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/d2d8192858298cdd1e60ca18ca1a74e5547c46eb/vpm/packages/VRChatQuestAvatarOptimizer-1.1.0-preview.2.zip",
+          "zipSHA256": "8584d006dfaf581487f73b47ea7c467ff845bf9c7fefd1401ebcea9455f506ab",
+          "vpmDependencies": {}
         }
       }
     }
