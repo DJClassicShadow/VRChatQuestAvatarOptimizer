@@ -4,85 +4,112 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace VRChatQuestAvatarOptimizer
+namespace DJClassicShadow.AvatarOptimization
 {
-    public sealed class QuestAvatarOptimizerWindow : EditorWindow
+    public sealed partial class QuestAvatarOptimizerWindow : EditorWindow
     {
         private const long AvatarTargetBytes = 38L * 1024L * 1024L;
         private const string AndroidPlatform = "Android";
         private const TextureImporterFormat TargetFormat = TextureImporterFormat.ASTC_6x6;
 
         private readonly List<TexturePlan> plans = new List<TexturePlan>();
-        private GameObject avatarRoot;
-        private int targetMaxSize = 1024;
-        private bool createBackup = true;
-        private string backupFolder;
-        private Vector2 scrollPosition;
+        [SerializeField] private GameObject avatarRoot;
+        [SerializeField] private int targetMaxSize = 1024;
+        [SerializeField] private bool createBackup = true;
+        [SerializeField] private bool generatedTexturesOnly;
+        [SerializeField] private string backupFolder;
         private bool hasScan;
+        private GameObject scannedRoot;
+        private int scannedMaxSize;
 
         [MenuItem("Tools/VRChat/Quest Avatar Optimizer")]
         private static void Open()
         {
-            GetWindow<QuestAvatarOptimizerWindow>("Quest Avatar Optimizer");
+            var window = GetWindow<QuestAvatarOptimizerWindow>("Quest Avatar Optimizer");
+            window.minSize = new Vector2(420, 360);
+            window.Show();
         }
 
         private void OnEnable()
         {
+            titleContent = new GUIContent("Quest Avatar Optimizer");
             if (avatarRoot == null)
-                avatarRoot = Selection.activeGameObject;
+                avatarRoot = ResolveAvatarRoot(Selection.activeGameObject);
         }
 
         private void OnGUI()
         {
-            EditorGUILayout.LabelField("VRChat Quest Avatar Optimizer", EditorStyles.boldLabel);
+            // Use native styles and a neutral namespace: Nevermore 0.8.3 classifies namespaces
+            // beginning with "VRChat" as SDK panels. Never change global editor styles.
+            try
+            {
+                DrawSuite();
+            }
+            catch (ExitGUIException) { throw; }
+            catch (Exception exception)
+            {
+                if (lastDrawError != exception.ToString())
+                {
+                    lastDrawError = exception.ToString();
+                    Debug.LogException(exception);
+                }
+                EditorGUILayout.HelpBox("The optimizer encountered an editor UI error. Check Console. Use the recovery controls below.", MessageType.Error);
+                if (GUILayout.Button("Reset scan and UI")) { InvalidateScan(); lastDrawError = null; selectedTab = 0; Repaint(); }
+                if (GUILayout.Button("Copy diagnostic")) EditorGUIUtility.systemCopyBuffer = lastDrawError;
+            }
+        }
+
+        private void DrawTextureOptimizer()
+        {
             EditorGUILayout.HelpBox(
-                "Only Android texture import settings are changed. PC settings and avatar assets such as clothing, " +
-                "animations, expression menus, and PhysBones are left untouched.",
+                "Only Android importer settings are changed. Referenced textures may be shared by other avatars; create a staged copy under Quest Setup before optimizing if you need independent textures.",
                 MessageType.Info);
 
-            avatarRoot = (GameObject)EditorGUILayout.ObjectField(
-                "Avatar Root", avatarRoot, typeof(GameObject), true);
-            targetMaxSize = EditorGUILayout.IntPopup(
-                "Android Max Texture Size",
-                targetMaxSize,
+            bool generatedOnly = EditorGUILayout.ToggleLeft("Limit optimization to generated Quest assets", generatedTexturesOnly);
+            if (generatedOnly != generatedTexturesOnly) { generatedTexturesOnly = generatedOnly; InvalidateScan(); }
+            int nextSize = EditorGUILayout.IntPopup("Android Max Texture Size", targetMaxSize,
                 new[] { "256", "512", "1024", "2048", "4096" },
                 new[] { 256, 512, 1024, 2048, 4096 });
+            if (nextSize != targetMaxSize) { targetMaxSize = nextSize; InvalidateScan(); }
             EditorGUILayout.LabelField("Android Format", "ASTC 6x6");
-            EditorGUILayout.LabelField(
-                new GUIContent("Size target", "The estimate covers textures referenced by this avatar only; it is not a full VRChat build-size calculation."),
-                new GUIContent("38 MB texture estimate"));
+            EditorGUILayout.LabelField(new GUIContent("Size target", "Texture memory estimate only, not a build-size or SDK validation result."),
+                new GUIContent("38 MiB texture estimate"));
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Scan Avatar"))
-                    ScanAvatar();
-
-                using (new EditorGUI.DisabledScope(!hasScan || SelectedPlanCount() == 0))
-                {
-                    if (GUILayout.Button("Apply Selected Changes"))
-                        ApplySelectedChanges();
-                }
+                using (new EditorGUI.DisabledScope(!IsSceneAvatar(avatarRoot)))
+                    if (GUILayout.Button("Scan Avatar")) ScanAvatar();
+                using (new EditorGUI.DisabledScope(!ScanIsCurrent || SelectedPlanCount() == 0))
+                    if (GUILayout.Button("Apply Selected Changes")) ApplySelectedChanges();
             }
 
-            if (!hasScan)
-                return;
+            using (new EditorGUI.DisabledScope(lastRollback.Count == 0))
+                if (GUILayout.Button("Restore last Android texture changes")) RestoreLastChanges();
 
+            if (!ScanIsCurrent) return;
             DrawSummary();
             DrawPlans();
         }
 
+        private bool ScanIsCurrent => hasScan && scannedRoot && scannedRoot == avatarRoot && scannedMaxSize == targetMaxSize;
+        private void InvalidateScan()
+        {
+            hasScan = false; scannedRoot = null;
+            plans.Clear();
+        }
+
         private void ScanAvatar()
         {
-            plans.Clear();
-            hasScan = false;
+            InvalidateScan();
 
-            if (avatarRoot == null)
+            if (!IsSceneAvatar(avatarRoot))
             {
-                EditorUtility.DisplayDialog("Avatar Required", "Select an avatar root GameObject before scanning.", "OK");
+                EditorUtility.DisplayDialog("Avatar Required", "Select a scene avatar root GameObject before scanning.", "OK");
                 return;
             }
 
             var textures = new HashSet<Texture2D>();
+            var scannedPaths = new HashSet<string>(StringComparer.Ordinal);
             foreach (var renderer in avatarRoot.GetComponentsInChildren<Renderer>(true))
             {
                 foreach (var material in renderer.sharedMaterials)
@@ -101,27 +128,32 @@ namespace VRChatQuestAvatarOptimizer
             foreach (var texture in textures)
             {
                 var assetPath = AssetDatabase.GetAssetPath(texture);
-                if (string.IsNullOrEmpty(assetPath) || !assetPath.StartsWith("Assets/", StringComparison.Ordinal))
+                if (string.IsNullOrEmpty(assetPath) || !assetPath.StartsWith("Assets/", StringComparison.Ordinal) || !scannedPaths.Add(assetPath))
                     continue;
 
+                if (generatedTexturesOnly && !assetPath.StartsWith("Assets/QuestAvatarOptimizerGenerated/", StringComparison.Ordinal)) continue;
                 var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
                 if (importer == null)
                     continue;
 
                 var currentSettings = importer.GetPlatformTextureSettings(AndroidPlatform);
-                var currentMaxSize = currentSettings.maxTextureSize > 0
+                var currentMaxSize = currentSettings.overridden && currentSettings.maxTextureSize > 0
                     ? currentSettings.maxTextureSize
                     : importer.maxTextureSize;
+                int sourceWidth = texture.width, sourceHeight = texture.height;
+                try { importer.GetSourceTextureWidthAndHeight(out sourceWidth, out sourceHeight); }
+                catch { sourceWidth = texture.width; sourceHeight = texture.height; }
+                sourceWidth = Mathf.Max(1, sourceWidth); sourceHeight = Mathf.Max(1, sourceHeight);
                 var proposedMaxSize = Math.Min(targetMaxSize, currentMaxSize);
                 var currentBytes = EstimateTextureBytes(
-                    texture.width,
-                    texture.height,
+                    sourceWidth,
+                    sourceHeight,
                     currentMaxSize,
                     CurrentBlockFormat(importer, currentSettings),
                     importer.mipmapEnabled);
                 var proposedBytes = EstimateTextureBytes(
-                    texture.width,
-                    texture.height,
+                    sourceWidth,
+                    sourceHeight,
                     proposedMaxSize,
                     new BlockFormat(6, 6, 16),
                     importer.mipmapEnabled);
@@ -131,10 +163,11 @@ namespace VRChatQuestAvatarOptimizer
                 {
                     AssetPath = assetPath,
                     Name = texture.name,
-                    Width = texture.width,
-                    Height = texture.height,
-                    Importer = importer,
-                    CurrentFormat = currentSettings.format.ToString(),
+                    Width = sourceWidth,
+                    Height = sourceHeight,
+                    Guid = AssetDatabase.AssetPathToGUID(assetPath),
+                    DependencyHash = AssetDatabase.GetAssetDependencyHash(assetPath),
+                    CurrentFormat = currentSettings.overridden ? currentSettings.format.ToString() : "Inherited",
                     CurrentMaxSize = currentMaxSize,
                     ProposedMaxSize = proposedMaxSize,
                     CurrentBytes = currentBytes,
@@ -144,6 +177,7 @@ namespace VRChatQuestAvatarOptimizer
             }
 
             plans.Sort((a, b) => b.CurrentBytes.CompareTo(a.CurrentBytes));
+            scannedRoot = avatarRoot; scannedMaxSize = targetMaxSize;
             hasScan = true;
             Repaint();
         }
@@ -155,13 +189,13 @@ namespace VRChatQuestAvatarOptimizer
             var saving = Math.Max(0, current - proposed);
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField($"Textures found: {plans.Count}");
+            EditorGUILayout.LabelField($"Editable imported textures found: {plans.Count}");
             EditorGUILayout.LabelField($"Current Android texture estimate: {FormatBytes(current)}");
             EditorGUILayout.LabelField($"After selected changes: {FormatBytes(proposed)}  (save {FormatBytes(saving)})");
             EditorGUILayout.LabelField(
                 proposed <= AvatarTargetBytes
-                    ? "The selected texture estimate is below 38 MB."
-                    : "The selected texture estimate remains above 38 MB; this tool cannot guarantee the avatar's total build size.");
+                    ? "The selected texture estimate is at or below 38 MiB."
+                    : "The selected texture estimate remains above 38 MiB; this tool cannot guarantee the avatar's total build size.");
             EditorGUILayout.HelpBox(
                 "Estimates cover texture memory only and are approximate. Meshes, audio, animation data, and VRChat packaging are not included.",
                 MessageType.None);
@@ -172,28 +206,19 @@ namespace VRChatQuestAvatarOptimizer
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Proposed Android Changes", EditorStyles.boldLabel);
 
-            using (var scroll = new EditorGUILayout.ScrollViewScope(scrollPosition, GUILayout.MinHeight(120)))
+            using (new EditorGUILayout.HorizontalScope())
             {
-                scrollPosition = scroll.scrollPosition;
-                foreach (var plan in plans)
+                if (GUILayout.Button("Select proposed savings")) foreach (var plan in plans) plan.Selected = plan.ProposedBytes < plan.CurrentBytes;
+                if (GUILayout.Button("Clear selection")) foreach (var plan in plans) plan.Selected = false;
+            }
+            foreach (var plan in plans)
+            {
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
-                    using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
-                    {
-                        using (new EditorGUI.DisabledScope(plan.ProposedBytes >= plan.CurrentBytes))
-                        {
-                            plan.Selected = EditorGUILayout.Toggle(plan.Selected, GUILayout.Width(20));
-                        }
-
-                        EditorGUILayout.LabelField(
-                            new GUIContent($"{plan.Name}  ({plan.Width}x{plan.Height})", plan.AssetPath),
-                            GUILayout.MinWidth(180));
-                        EditorGUILayout.LabelField(
-                            $"{plan.CurrentFormat}/{plan.CurrentMaxSize} → ASTC 6x6/{plan.ProposedMaxSize}",
-                            GUILayout.Width(205));
-                        EditorGUILayout.LabelField(
-                            $"{FormatBytes(plan.CurrentBytes)} → {FormatBytes(plan.ProposedBytes)}",
-                            GUILayout.Width(150));
-                    }
+                    using (new EditorGUI.DisabledScope(plan.ProposedBytes >= plan.CurrentBytes))
+                        plan.Selected = EditorGUILayout.ToggleLeft(new GUIContent($"{plan.Name} ({plan.Width}x{plan.Height})", plan.AssetPath), plan.Selected);
+                    EditorGUILayout.LabelField($"{plan.CurrentFormat}/{plan.CurrentMaxSize} → ASTC 6x6/{plan.ProposedMaxSize}", EditorStyles.miniLabel);
+                    EditorGUILayout.LabelField($"{FormatBytes(plan.CurrentBytes)} → {FormatBytes(plan.ProposedBytes)}", EditorStyles.miniLabel);
                 }
             }
 
@@ -221,7 +246,27 @@ namespace VRChatQuestAvatarOptimizer
 
         private void ApplySelectedChanges()
         {
-            var selectedPlans = plans.FindAll(plan => plan.Selected);
+            if (!ScanIsCurrent) { InvalidateScan(); return; }
+            var selectedPlans = plans.FindAll(plan => plan.Selected && plan.ProposedBytes < plan.CurrentBytes);
+            var referencedPaths = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var renderer in avatarRoot.GetComponentsInChildren<Renderer>(true))
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (!material) continue;
+                    foreach (var prop in material.GetTexturePropertyNames())
+                        if (material.GetTexture(prop) is Texture2D tex)
+                            referencedPaths.Add(AssetDatabase.GetAssetPath(tex));
+                }
+            foreach (var plan in selectedPlans)
+            {
+                if (!referencedPaths.Contains(plan.AssetPath) || AssetDatabase.GUIDToAssetPath(plan.Guid) != plan.AssetPath ||
+                    AssetDatabase.GetAssetDependencyHash(plan.AssetPath) != plan.DependencyHash ||
+                    !(AssetImporter.GetAtPath(plan.AssetPath) is TextureImporter))
+                {
+                    EditorUtility.DisplayDialog("Scan expired", "An asset changed since scanning. Rescan before applying.", "OK");
+                    InvalidateScan(); return;
+                }
+            }
             if (selectedPlans.Count == 0)
                 return;
 
@@ -229,7 +274,7 @@ namespace VRChatQuestAvatarOptimizer
                     "Confirm Android Texture Changes",
                     $"Apply Android-only ASTC 6x6 settings to {selectedPlans.Count} texture(s)?\n\n" +
                     $"Estimated texture memory: {FormatBytes(TotalCurrentBytes())} → {FormatBytes(TotalProposedBytes())}.\n" +
-                    "PC texture settings will not be changed.",
+                    "PC texture settings will not be changed. Other avatars referencing these same textures can be affected on Android.",
                     "Apply Changes",
                     "Cancel"))
                 return;
@@ -254,7 +299,12 @@ namespace VRChatQuestAvatarOptimizer
                     return;
                 }
 
-                backupPath = Path.Combine(backupFolder, "QuestAvatarOptimizer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                backupPath = Path.Combine(backupFolder, "QuestAvatarOptimizer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+                if (IsWithinProjectContent(backupPath))
+                {
+                    EditorUtility.DisplayDialog("Invalid backup folder", "Choose a location outside Assets and Packages to prevent Unity importing the backup metadata.", "OK");
+                    return;
+                }
                 try
                 {
                     foreach (var plan in selectedPlans)
@@ -271,19 +321,25 @@ namespace VRChatQuestAvatarOptimizer
             }
 
             var failures = new List<string>();
+            lastRollback.Clear();
             foreach (var plan in selectedPlans)
             {
                 try
                 {
-                    var settings = plan.Importer.GetPlatformTextureSettings(AndroidPlatform);
+                    var importer = (TextureImporter)AssetImporter.GetAtPath(plan.AssetPath);
+                    var prior = importer.GetPlatformTextureSettings(AndroidPlatform);
+                    var snapshot = AndroidSnapshot.From(prior);
+                    var settings = importer.GetPlatformTextureSettings(AndroidPlatform);
                     settings.name = AndroidPlatform;
                     settings.overridden = true;
                     settings.maxTextureSize = plan.ProposedMaxSize;
                     settings.format = TargetFormat;
                     settings.textureCompression = TextureImporterCompression.Compressed;
                     settings.crunchedCompression = false;
-                    plan.Importer.SetPlatformTextureSettings(settings);
-                    plan.Importer.SaveAndReimport();
+                    importer.SetPlatformTextureSettings(settings);
+                    importer.SaveAndReimport();
+                    var applied = ((TextureImporter)AssetImporter.GetAtPath(plan.AssetPath)).GetPlatformTextureSettings(AndroidPlatform);
+                    lastRollback.Add(new RollbackTexture(plan.Guid, snapshot, AndroidSnapshot.From(applied)));
                 }
                 catch (Exception exception)
                 {
@@ -406,7 +462,7 @@ namespace VRChatQuestAvatarOptimizer
                 var dimensions = formatName.Substring(5).Split('x');
                 if (dimensions.Length == 2 &&
                     int.TryParse(dimensions[0], out blockWidth) &&
-                    int.TryParse(dimensions[1], out blockHeight))
+                    int.TryParse(dimensions[1], out blockHeight) && blockWidth > 0 && blockHeight > 0)
                 {
                     blockBytes = 16;
                     return true;
@@ -455,8 +511,10 @@ namespace VRChatQuestAvatarOptimizer
             BlockFormat format,
             bool mipmaps)
         {
-            width = Math.Min(width, maxSize);
-            height = Math.Min(height, maxSize);
+            width = Math.Max(1, width); height = Math.Max(1, height); maxSize = Math.Max(1, maxSize);
+            double scale = Math.Min(1.0, maxSize / (double)Math.Max(width, height));
+            width = Math.Max(1, (int)Math.Ceiling(width * scale));
+            height = Math.Max(1, (int)Math.Ceiling(height * scale));
             double total = 0;
 
             while (true)
@@ -476,7 +534,7 @@ namespace VRChatQuestAvatarOptimizer
 
         private static string FormatBytes(long bytes)
         {
-            return $"{bytes / (1024f * 1024f):0.00} MB";
+            return $"{bytes / (1024f * 1024f):0.00} MiB";
         }
 
         private sealed class TexturePlan
@@ -485,7 +543,8 @@ namespace VRChatQuestAvatarOptimizer
             public string Name;
             public int Width;
             public int Height;
-            public TextureImporter Importer;
+            public string Guid;
+            public Hash128 DependencyHash;
             public string CurrentFormat;
             public int CurrentMaxSize;
             public int ProposedMaxSize;

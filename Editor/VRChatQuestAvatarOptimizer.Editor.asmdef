@@ -1,6 +1,6 @@
 {
   "name": "VRChatQuestAvatarOptimizer.Editor",
-  "rootNamespace": "VRChatQuestAvatarOptimizer",
+  "rootNamespace": "DJClassicShadow.AvatarOptimization",
   "includePlatforms": [
     "Editor"
   ],

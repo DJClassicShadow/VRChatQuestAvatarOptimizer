@@ -11,12 +11,11 @@ from pathlib import Path
 
 PACKAGE_ID = "com.djclassicshadow.vrchat-quest-avatar-optimizer"
 DISPLAY_NAME = "VRChat Quest Avatar Optimizer"
-DESCRIPTION = "Preview and apply Android-only texture import settings for a selected VRChat avatar."
 INDEX_URL = (
     "https://api.github.com/repos/DJClassicShadow/VRChatQuestAvatarOptimizer/"
     "contents/vpm/index.json?ref=main"
 )
-PACKAGE_FILES = ("package.json", "README.md", "CHANGELOG.md")
+PACKAGE_FILES = ("package.json", "README.md", "CHANGELOG.md", "ROADMAP.md", "TESTING.md")
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 ASSET_ID_PATTERN = re.compile(r"^\d+$")
 
@@ -59,7 +58,12 @@ def main():
     archive_path = output / archive_name
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in package_paths:
-            archive.write(path, path.relative_to(root).as_posix())
+            # Stable bytes across repeated builds from the same source, including the
+            # workflow's second pass for the authenticated asset ID.
+            member = zipfile.ZipInfo(path.relative_to(root).as_posix(), (1980, 1, 1, 0, 0, 0))
+            member.compress_type = zipfile.ZIP_DEFLATED
+            member.external_attr = 0o100644 << 16
+            archive.writestr(member, path.read_bytes())
 
     digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
     index_path = root / "vpm" / "index.json"
@@ -76,7 +80,8 @@ def main():
         "name": PACKAGE_ID,
         "version": args.version,
         "displayName": DISPLAY_NAME,
-        "description": DESCRIPTION,
+        "description": manifest["description"],
+        "author": manifest["author"],
         "unity": manifest["unity"],
         "unityRelease": manifest.get("unityRelease", "22f1"),
         "url": (
