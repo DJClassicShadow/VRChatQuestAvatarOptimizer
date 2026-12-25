@@ -2,7 +2,7 @@
 
 Created by [DJClassicShadow](https://github.com/DJClassicShadow) & [Ksyusha (y2kbeatzz-dot)](https://github.com/y2kbeatzz-dot). Ksyusha created the original Nevermore editor customization project. The optimizer does not embed Nevermore or change its code.
 
-| Feature | Status in 1.1.0-preview.1 |
+| Feature | Status in 1.1.0-preview.2 |
 |---|---|
 | Nevermore compatibility | Neutral namespace avoids the known broad SDK-window classification; Unity runtime verification required |
 | Non-destructive duplication | Scene copy and independent renderer materials/standalone editable textures |

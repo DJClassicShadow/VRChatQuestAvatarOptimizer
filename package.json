@@ -1,6 +1,6 @@
 {
   "name": "com.djclassicshadow.vrchat-quest-avatar-optimizer",
-  "version": "1.1.0-preview.1",
+  "version": "1.1.0-preview.2",
   "displayName": "VRChat Quest Avatar Optimizer",
   "description": "Android texture optimization, avatar performance scanning, Quest staging, and creator tools for VRChat.",
   "unity": "2022.3",

@@ -15,6 +15,8 @@ suite = (root / "Editor/QuestAvatarOptimizerSuite.cs").read_text()
 assert "namespace DJClassicShadow.AvatarOptimization" in source and "namespace DJClassicShadow.AvatarOptimization" in suite
 assert "namespace VRChat" not in source and "namespace VRChat" not in suite
 assert "VRChatQuestAvatarOptimizer.Editor" == json.loads((root / "Editor/VRChatQuestAvatarOptimizer.Editor.asmdef").read_text())["name"]
+assert "UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()" in suite
+assert "using UnityEditor.PackageManager;" not in suite
 assert "SuiteVersion = \"" + version + "\"" in suite
 assert "GetAssetDependencyHash(plan.AssetPath)" in source and "ScanIsCurrent" in source
 assert "generatedTexturesOnly" in source and "AssetDatabase.CopyAsset(path, dest)" in suite

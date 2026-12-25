@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Versions follow Semantic Versioning.
 
+## [1.1.0-preview.2] - 2026-12-25
+
+- Fix Unity 2022.3 CS0104 by explicitly using UnityEditor.PackageManager.PackageInfo in the About panel dependency lookup.
+- Add a source regression check for the fully qualified class reference.
+
 ## [1.1.0-preview.1] - 2026-12-24
 
 - Avoid Nevermore's broad VRChat SDK window classifier by moving the editor window into the DJClassicShadow namespace while preserving the package and assembly identifiers. Added a UI recovery diagnostic.

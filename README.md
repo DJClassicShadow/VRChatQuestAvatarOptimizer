@@ -55,7 +55,7 @@ The public repository listing is:
 https://raw.githubusercontent.com/DJClassicShadow/VRChatQuestAvatarOptimizer/main/vpm/index.json
 ```
 
-No token or authentication header is required while the repository is public. In ALCOM open **VPM Repositories > Add VPM Repository**, paste this URL, confirm, and open your avatar project's package manager. Remove the older authenticated API repository entry if the same repository ID is already registered. Turn on pre-release packages and select **1.1.0-preview.1** for the new suite; previously published stable releases remain available. Close Unity while changing packages, then reopen and allow compilation.
+No token or authentication header is required while the repository is public. In ALCOM open **VPM Repositories > Add VPM Repository**, paste this URL, confirm, and open your avatar project's package manager. Remove the older authenticated API repository entry if the same repository ID is already registered. Turn on pre-release packages and select **1.1.0-preview.2** for the new suite; previously published stable releases remain available. Close Unity while changing packages, then reopen and allow compilation.
 
 The preview ZIP is stored in GitHub at an immutable commit URL; the listing records its SHA-256 digest. This is a real installable VPM prerelease, not an official stable Unity-tested release. If the repository becomes private, anonymous VPM downloads will no longer work, and a local supported authenticated method is needed.
 

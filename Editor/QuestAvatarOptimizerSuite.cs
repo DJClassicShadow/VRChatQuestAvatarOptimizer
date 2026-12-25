@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.PackageManager;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -13,7 +12,7 @@ namespace DJClassicShadow.AvatarOptimization
 {
     public sealed partial class QuestAvatarOptimizerWindow
     {
-        private const string SuiteVersion = "1.1.0-preview.1";
+        private const string SuiteVersion = "1.1.0-preview.2";
         private const string RepoUrl = "https://github.com/DJClassicShadow/VRChatQuestAvatarOptimizer";
         private static readonly string[] SuiteTabs = { "Textures", "Performance", "Quest Setup", "About" };
         private static readonly string[] RankNames = { "Excellent", "Good", "Medium", "Poor" };
@@ -384,7 +383,7 @@ namespace DJClassicShadow.AvatarOptimization
         {
             try
             {
-                if (versions == null) versions = PackageInfo.GetAllRegisteredPackages().GroupBy(p => p.name).ToDictionary(g => g.Key, g => g.First().version);
+                if (versions == null) versions = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().GroupBy(p => p.name).ToDictionary(g => g.Key, g => g.First().version);
                 return versions.TryGetValue(name, out string version) ? version : "Not detected";
             }
             catch { return "Unavailable"; }
